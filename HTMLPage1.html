@@ -1,0 +1,96 @@
+﻿
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion du Catalogue - CatalogApp</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="container py-4">
+    <h1 class="mb-4 text-primary" id="page-title">Catalogue des Produits</h1>
+
+    <!-- Formulaire d'ajout d'un produit -->
+    <div class="card p-3 mb-4 shadow-sm">
+        <h4 class="card-title">Nouveau Produit</h4>
+        <form id="product-form">
+            <div class="mb-3">
+                <label for="productName" class="form-label">
+                    Nom du Produit
+                    :
+                </label>
+                <input type="text" class="form-control" id="productName"
+                       placeholder="Ex: Clavier" required>
+            </div>
+            <div class="mb-3">
+                <label for="productPrice" class="form-label">Prix (DT) :</label>
+                <input type="number" step="0.001" class="form-control"
+                       id="productPrice" placeholder="Ex: 35.500" required>
+            </div>
+            <button type="submit" id="btn-submit" class="btn btn
+success">
+                Enregistrer le Produit
+            </button>
+        </form>
+        <div id="message-alert" class="alert alert-success mt-3 d-none">
+            Produit
+            ajouté avec succès !
+        </div>
+    </div>
+    <!-- Tableau d'affichage des produits -->
+    <h3>Liste des Produits en Stock</h3>
+    <table class="table table-striped table-bordered" id="products-table">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Prix</th>
+            </tr>
+        </thead>
+        <tbody id="products-body">
+            <!-- Rempli dynamiquement par JS -->
+        </tbody>
+    </table>
+
+    <script>
+
+        const form = document.getElementById('product-form');
+        const alertBox = document.getElementById('message-alert');
+        const tableBody = document.getElementById('products-body');
+
+        async function loadProducts() {
+            const res = await fetch('/api/CatalogDb/get-all');
+            const products = await res.json();
+            tableBody.innerHTML = '';
+            products.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.id}</td><td class="product
+name">${p.name}</td><td>${p.price.toFixed(3)} DT</td>`;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('productName').value;
+            const price =
+parseFloat(document.getElementById('productPrice').value);
+
+            const res = await fetch('/api/CatalogDb/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, price })
+            });
+
+            if (res.ok) {
+                alertBox.classList.remove('d-none');
+                form.reset();
+                await loadProducts();
+                setTimeout(() => alertBox.classList.add('d-none'), 3000);
+            }
+        });
+
+        loadProducts();
+    </script>
+</body>
+</html>

@@ -68,7 +68,7 @@ namespace AppTests
             Assert.IsType<NotFoundResult>(result.Result);
         }
 
-        // ===================== Partie 2 - B.4 : version [Theory] =====================
+        //  Partie 2 - B.4 : version [Theory] 
         [Theory]
         [InlineData(1, true)]   // Produit existant
         [InlineData(99, false)] // Produit inexistant
@@ -179,7 +179,7 @@ namespace AppTests
             }
         }
 
-        // ===================== Partie 3 : FilterByPrice =====================
+        //  Partie 3 : FilterByPrice 
         [Theory]
         [InlineData("sup", 1000, 2)] // 2 produits >= 1000
         [InlineData("inf", 1000, 3)] // 3 produits <= 1000
